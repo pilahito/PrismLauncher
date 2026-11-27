@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
+#include "minecraft/skins/SkinModel.h"
 
 #include <QButtonGroup>
 #include <QColor>
@@ -79,7 +80,7 @@ inline QImage applyMode(const QImage& base, const QString& mode)
 // Lienzo de 64×64 con herramientas de pintura y deshacer (hasta 100 pasos).
 class SkinCanvas : public QWidget {
 public:
-    static constexpr int kScale = 8;
+    static constexpr int kScale = 5;
 
     explicit SkinCanvas(QWidget* parent = nullptr) : QWidget(parent), m_image(64, 64, QImage::Format_ARGB32)
     {
@@ -223,7 +224,7 @@ public:
     explicit SkinModel3D(QWidget* parent = nullptr) : QWidget(parent), m_tex(64, 64, QImage::Format_ARGB32)
     {
         m_tex.fill(Qt::transparent);
-        setFixedSize(320, 420);
+        setFixedSize(240, 320);
         setCursor(Qt::OpenHandCursor);
     }
 
@@ -357,8 +358,8 @@ inline QWidget* page(QWidget* parent, const QImage& initial = QImage(), bool ini
 {
     auto content = new QWidget(parent);
     auto layout = new QVBoxLayout(content);
-    layout->setContentsMargins(26, 22, 26, 22);
-    layout->setSpacing(12);
+    layout->setContentsMargins(16, 12, 16, 12);
+    layout->setSpacing(8);
     layout->addWidget(BetaShell::heading(BetaShell::t("Skins", "Skins"), content));
     layout->addWidget(BetaShell::hint(BetaShell::t("Open a skin, paint it or apply a seasonal mode, and save it as a new PNG.",
                                                    "Abre una skin, píntala o aplica un modo de temporada, y guárdala como PNG nueva."),
@@ -368,9 +369,9 @@ inline QWidget* page(QWidget* parent, const QImage& initial = QImage(), bool ini
     auto canvas = new SkinCanvas(content);
     if (!initial.isNull()) { *original = initial; canvas->setImage(initial); }
 
-    const QString buttonStyle = "QPushButton { background: #262d39; border: 1px solid #3b4553; border-radius: 10px; color: #dbe3ee; padding: 10px 18px; font-size: 13px; }"
-                                "QPushButton:hover { background: #2e3948; border-color: #5bb7d3; }"
-                                "QPushButton:checked { background: #26414f; border-color: #62d0e6; color: #ffffff; }";
+    const QString buttonStyle = "QPushButton { background: palette(button); border: 1px solid palette(mid); border-radius: 8px; color: palette(button-text); padding: 7px 12px; font-size: 12px; }"
+                                "QPushButton:hover { border-color: palette(highlight); }"
+                                "QPushButton:checked { background: palette(highlight); color: palette(highlighted-text); }";
 
     // Herramientas de pintura.
     auto toolColumn = new QVBoxLayout;
@@ -472,11 +473,12 @@ inline QWidget* page(QWidget* parent, const QImage& initial = QImage(), bool ini
         if (path.isEmpty())
             return;
         QImage img(path);
-        if (img.isNull() || img.width() != 64) {
+        if (img.isNull() || img.width() != 64 || (img.height() != 64 && img.height() != 32)) {
             QMessageBox::warning(content, BetaShell::t("Skin", "Skin"),
                                  BetaShell::t("The skin must be a 64-pixel-wide PNG.", "La skin debe ser una PNG de 64 píxeles de ancho."));
             return;
         }
+        img = SkinModel(path).getTexture();
         *original = img;
         canvas->setImage(img);
     });

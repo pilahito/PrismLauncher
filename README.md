@@ -1,3 +1,5 @@
+> **Prism Beta de David:** [documentación en español](README-BETA.es.md), [temas y personalización](docs/TEMAS.md), [integración Rust Horizon](docs/HORIZON.md). Adaptación no oficial sobre Prism Launcher; los créditos y la documentación original se conservan debajo.
+
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="/program_info/org.prismlauncher.PrismLauncher.logo-darkmode.svg">

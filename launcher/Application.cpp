@@ -737,6 +737,13 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("LowMemWarning", true);
 
         // Java Settings
+        const auto horizonRoot = QDir(QCoreApplication::applicationDirPath()).absoluteFilePath("horizon");
+        m_settings->registerSetting("HorizonRoot", horizonRoot);
+        m_settings->registerSetting("HorizonBinary", QDir(horizonRoot).filePath("horizon-client.exe"));
+        m_settings->registerSetting("HorizonInstance", "");
+        m_settings->registerSetting("HorizonMinecraftDir", "");
+        m_settings->registerSetting("HorizonServerJar", "");
+        m_settings->registerSetting("HorizonJavaHome", "");
         m_settings->registerSetting("JavaPath", "");
         m_settings->registerSetting("JavaSignature", "");
         m_settings->registerSetting("JavaArchitecture", "");

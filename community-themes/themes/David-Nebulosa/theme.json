@@ -1,0 +1,29 @@
+{
+  "name": "David · Nebulosa",
+  "widgets": "Fusion",
+  "colors": {
+    "Window": "#191425",
+    "WindowText": "#f3f4f6",
+    "Base": "#251d36",
+    "AlternateBase": "#352849",
+    "Text": "#f3f4f6",
+    "Button": "#352849",
+    "ButtonText": "#f3f4f6",
+    "BrightText": "#ffffff",
+    "Highlight": "#654393",
+    "HighlightedText": "#ffffff",
+    "Link": "#c4a1ff",
+    "ToolTipBase": "#251d36",
+    "ToolTipText": "#f3f4f6",
+    "fadeAmount": 0.35,
+    "fadeColor": "#191425"
+  },
+  "logColors": {
+    "Launcher": "#c4a1ff",
+    "Error": "#ff8f9c",
+    "Warning": "#ffd28c",
+    "Debug": "#a9d6e5",
+    "FatalHighlight": "#ff8f9c",
+    "Fatal": "#15151a"
+  }
+}

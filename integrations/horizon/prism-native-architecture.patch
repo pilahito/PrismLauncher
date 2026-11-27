@@ -1,0 +1,41 @@
+diff --git a/crates/horizon-prepare/src/artifacts.rs b/crates/horizon-prepare/src/artifacts.rs
+index 059cfa8..6277ec7 100644
+--- a/crates/horizon-prepare/src/artifacts.rs
++++ b/crates/horizon-prepare/src/artifacts.rs
+@@ -887,7 +887,14 @@ fn classifier_ends_with(classifier: &str, names: &[&str]) -> bool {
+ fn native_library_matches(library: &Value, names: &[&str]) -> bool {
+     let arm = rule_architectures().contains(&"arm64");
+     let name = library.get("name").and_then(Value::as_str).unwrap_or("");
+-    let classifier = name.split(':').nth(3).unwrap_or("");
++    // Prism mueve el clasificador nativo al nombre del artefacto.
++    let artifact = name.split(':').nth(1).unwrap_or("");
++    let classifier = name.split(':').nth(3).unwrap_or_else(|| {
++        artifact.find("natives-").map_or("", |offset| &artifact[offset..])
++    });
++    if classifier_ends_with(classifier, &["x86", "i386", "i686"]) {
++        return cfg!(target_arch = "x86");
++    }
+     if classifier_ends_with(classifier, &["arm64", "aarch64", "aarch_64"]) {
+         return arm;
+     }
+@@ -2315,6 +2322,20 @@ mod tests {
+         assert!(native_library_matches(&lib("a:b:1"), &names));
+     }
+ 
++    #[test]
++    fn prism_native_classifiers_exclude_other_architectures() {
++        let lib = |name: &str| pyjson::loads(&format!("{{\"name\":\"{name}\"}}")).unwrap();
++        assert_eq!(
++            native_library_matches(&lib("org.lwjgl:lwjgl-freetype-natives-windows-x86:3.4.3"), &[]),
++            cfg!(target_arch = "x86")
++        );
++        assert_eq!(
++            native_library_matches(&lib("org.lwjgl:lwjgl-freetype-natives-windows-arm64:3.4.3"), &[]),
++            cfg!(target_arch = "aarch64")
++        );
++        assert!(native_library_matches(&lib("org.lwjgl:lwjgl-freetype:3.4.3"), &[]));
++    }
++
+     #[test]
+     fn unsafe_paths_are_refused() {
+         assert!(safe_relative("a/../b").is_none());

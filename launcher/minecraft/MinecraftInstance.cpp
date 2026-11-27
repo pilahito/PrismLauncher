@@ -63,6 +63,7 @@
 #include "minecraft/launch/EnsureOfflineLibraries.h"
 #include "minecraft/launch/ExtractNatives.h"
 #include "minecraft/launch/LauncherPartLaunch.h"
+#include "minecraft/launch/HorizonLaunch.h"
 #include "minecraft/launch/ModMinecraftJar.h"
 #include "minecraft/launch/PrintInstanceInfo.h"
 #include "minecraft/launch/ReconstructAssets.h"
@@ -1128,6 +1129,20 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
     updateRuntimeContext();
     auto process = LaunchTask::create(this);
     auto pptr = process.get();
+
+    if (APPLICATION->settings()->get("HorizonInstance").toString() == id()) {
+        process->setCensorFilter(createCensorFilterFromSession(session));
+        // Completar primero los archivos originales que importará Horizon.
+        if (session->launchMode == LaunchMode::Normal) {
+            process->appendStep(makeShared<TaskStepWrapper>(pptr, makeShared<MinecraftLoadAndCheck>(this, Net::Mode::Online)));
+            for (auto task : createUpdateTask()) process->appendStep(makeShared<TaskStepWrapper>(pptr, task));
+        }
+        process->appendStep(makeShared<ClaimAccount>(pptr, session));
+        process->appendStep(makeShared<HorizonLaunch>(pptr, session));
+        m_launchProcess = std::move(process);
+        emit launchTaskChanged(m_launchProcess.get());
+        return m_launchProcess.get();
+    }
 
     APPLICATION->icons()->saveIcon(iconKey(), FS::PathCombine(gameRoot(), "icon.png"), "PNG");
 

@@ -55,7 +55,7 @@ class JavaPage : public QWidget, public BasePage {
     explicit JavaPage(QWidget* parent = 0);
     ~JavaPage();
 
-    QString displayName() const override { return tr("Java"); }
+    QString displayName() const override { return tr("Rust / Java"); }
     QIcon icon() const override { return QIcon::fromTheme("java"); }
     QString id() const override { return "java-settings"; }
     QString helpPage() const override { return "Java-settings"; }
@@ -70,4 +70,5 @@ class JavaPage : public QWidget, public BasePage {
 
    private:
     Ui::JavaPage* ui;
+    std::function<void()> saveHorizon;
 };

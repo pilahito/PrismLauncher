@@ -36,16 +36,30 @@
 #include "ITheme.h"
 #include <QDir>
 #include <QStyleFactory>
+#include <QPointer>
+#include <QWidget>
 #include "Application.h"
 #include "HintOverrideProxyStyle.h"
 #include "rainbow.h"
 
 void ITheme::apply(bool)
 {
+    // Los QSS locales conservan colores resueltos de la paleta anterior.
+    // Retirarlos antes del cambio permite que hereden la paleta nueva.
+    QList<QPair<QPointer<QWidget>, QString>> localStyles;
+    for (auto* widget : QApplication::allWidgets()) {
+        if (!widget->styleSheet().isEmpty()) {
+            localStyles.append({widget, widget->styleSheet()});
+            widget->setStyleSheet(QString());
+        }
+    }
     APPLICATION->setStyleSheet(QString());
     QApplication::setStyle(new HintOverrideProxyStyle(QStyleFactory::create(qtTheme())));
     QApplication::setPalette(colorScheme());
     APPLICATION->setStyleSheet(appStyleSheet());
+    for (const auto& entry : localStyles) {
+        if (entry.first) entry.first->setStyleSheet(entry.second);
+    }
     QDir::setSearchPaths("theme", searchPaths());
 }
 

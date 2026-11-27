@@ -1,5 +1,13 @@
 # Créditos de los temas
 
+## Temas nuevos de David
+
+- **David · Aurora**, **David · Nebulosa** y **David · Atardecer**: creados por David, licencia MIT en cada carpeta.
+  Se permite su modificación y redistribución conservando el aviso de licencia.
+- [Guía para instalar, crear y personalizar temas](docs/TEMAS.md).
+
+## Temas de la comunidad
+
 Esta adaptación de la interfaz de Prism Launcher es trabajo de David y colaboradores, sobre el código original de [Prism Launcher](https://github.com/PrismLauncher/PrismLauncher). No es una versión oficial ni representa la aprobación del proyecto.
 
 Los temas de la comunidad proceden de [PrismLauncher/Themes](https://github.com/PrismLauncher/Themes), revisión e88fbbb (20 de octubre de 2026). Sus autores conservan la autoría y sus propias licencias; cada carpeta incluye la información de sus creadores y los avisos de licencia originales. La adaptación de la interfaz para que responda a sus paletas se ha realizado para el proyecto de David; no se atribuye a David la creación de los temas originales.

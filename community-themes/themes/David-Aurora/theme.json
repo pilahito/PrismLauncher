@@ -1,0 +1,29 @@
+{
+  "name": "David · Aurora",
+  "widgets": "Fusion",
+  "colors": {
+    "Window": "#101b1a",
+    "WindowText": "#f3f4f6",
+    "Base": "#182a27",
+    "AlternateBase": "#213a34",
+    "Text": "#f3f4f6",
+    "Button": "#213a34",
+    "ButtonText": "#f3f4f6",
+    "BrightText": "#ffffff",
+    "Highlight": "#24664b",
+    "HighlightedText": "#ffffff",
+    "Link": "#5ee6ad",
+    "ToolTipBase": "#182a27",
+    "ToolTipText": "#f3f4f6",
+    "fadeAmount": 0.35,
+    "fadeColor": "#101b1a"
+  },
+  "logColors": {
+    "Launcher": "#5ee6ad",
+    "Error": "#ff8f9c",
+    "Warning": "#ffd28c",
+    "Debug": "#a9d6e5",
+    "FatalHighlight": "#ff8f9c",
+    "Fatal": "#15151a"
+  }
+}

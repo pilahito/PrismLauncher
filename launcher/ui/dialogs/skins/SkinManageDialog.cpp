@@ -22,6 +22,7 @@
 #include "ui/BetaSkins.h"
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QTabWidget>
 
 #include <FileSystem.h>
 #include <QAction>
@@ -61,20 +62,32 @@ SkinManageDialog::SkinManageDialog(QWidget* parent, MinecraftAccountPtr acct)
     : QDialog(parent), m_acct(acct), m_ui(new Ui::SkinManageDialog), m_list(this, APPLICATION->settings()->get("SkinsDir").toString(), acct)
 {
     m_ui->setupUi(this);
-    auto editorButton = m_ui->buttonBox->addButton(tr("Editar skin"), QDialogButtonBox::ActionRole);
-    connect(editorButton, &QPushButton::clicked, this, [this] {
+    auto library = new QWidget(this);
+    library->setLayout(m_ui->verticalLayout);
+    auto tabs = new QTabWidget(this);
+    tabs->addTab(library, tr("Seleccionar y subir"));
+    auto outer = new QVBoxLayout(this);
+    outer->addWidget(tabs);
+    auto editorButton = m_ui->buttonBox->addButton(tr("Crear / editar skin"), QDialogButtonBox::ActionRole);
+    connect(editorButton, &QPushButton::clicked, this, [this, tabs] {
+        if (tabs->count() > 1) {
+            tabs->setCurrentIndex(1);
+            return;
+        }
         auto skin = getSelectedSkin();
         const QImage texture = skin ? skin->getTexture() : QImage();
         const bool slim = skin && skin->getModel() == SkinModel::SLIM;
-        QDialog editor(this);
-        editor.setWindowTitle(tr("Editar skin"));
-        auto layout = new QVBoxLayout(&editor);
-        layout->addWidget(BetaSkins::page(&editor, texture, slim, [this](const QString& path) {
+        auto editor = BetaSkins::page(tabs, texture, slim, [this, tabs](const QString& path) {
             const auto error = m_list.installSkin(path, {});
             if (!error.isEmpty()) QMessageBox::warning(this, tr("Skin"), error);
-        }));
-        editor.resize(1100, 780);
-        editor.exec();
+            else {
+                tabs->setCurrentIndex(0);
+                QMessageBox::information(this, tr("Skin guardada"),
+                    tr("La skin se ha añadido a tu biblioteca. Selecciónala y pulsa Subir para aplicarla a tu cuenta."));
+            }
+        });
+        tabs->addTab(editor, tr("Crear / editar"));
+        tabs->setCurrentWidget(editor);
     });
 
 
@@ -129,7 +142,7 @@ SkinManageDialog::SkinManageDialog(QWidget* parent, MinecraftAccountPtr acct)
     m_ui->listView->setCurrentIndex(m_list.index(m_list.getSelectedAccountSkin()));
 
     m_ui->buttonBox->button(QDialogButtonBox::Cancel)->setText(tr("Cancel"));
-    m_ui->buttonBox->button(QDialogButtonBox::Ok)->setText(tr("OK"));
+    m_ui->buttonBox->button(QDialogButtonBox::Ok)->setText(BetaShell::t("Upload skin", "Subir skin"));
 
     if (m_skinPreview) {
         m_ui->skinLayout->insertWidget(0, QWidget::createWindowContainer(m_skinPreview, this));

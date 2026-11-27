@@ -48,6 +48,12 @@
 #include <QMessageBox>
 #include <QStringListModel>
 #include <QTabBar>
+#include <QComboBox>
+#include <QFormLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include "InstanceList.h"
 
 #include "ui/dialogs/VersionSelectDialog.h"
 
@@ -61,6 +67,59 @@
 JavaPage::JavaPage(QWidget* parent) : QWidget(parent), ui(new Ui::JavaPage)
 {
     ui->setupUi(this);
+
+    auto rust = new QWidget(this);
+    auto form = new QFormLayout(rust);
+    auto explanation = new QLabel(tr("Horizon · Minecraft en Rust (experimental)\n"
+        "Elige la instancia que arrancará con Horizon. Usa su versión compatible de Minecraft.\n"
+        "Sus mundos se guardan en una carpeta separada; los mods Java no se trasladan.\n"
+        "El primer arranque importa los archivos de la instancia de Prism con JDK 25.\n"
+        "Deja la instalación alternativa vacía para usar Prism."), rust);
+    explanation->setWordWrap(true);
+    form->addRow(explanation);
+    auto instance = new QComboBox(rust);
+    instance->addItem(tr("Desactivado — usar Java"), QString());
+    for (int i = 0; i < APPLICATION->instances()->count(); ++i) {
+        auto item = APPLICATION->instances()->at(i);
+        instance->addItem(item->name(), item->id());
+    }
+    auto settings = APPLICATION->settings();
+    const auto selected = settings->get("HorizonInstance").toString();
+    const int index = instance->findData(selected);
+    instance->setCurrentIndex(index < 0 ? 0 : index);
+    form->addRow(tr("Instancia Horizon"), instance);
+    auto fields = std::make_shared<QMap<QString, QLineEdit*>>();
+    auto field = [this, rust, form, fields, settings](const QString& key, const QString& label, bool file) {
+        auto row = new QWidget(rust);
+        auto layout = new QHBoxLayout(row);
+        layout->setContentsMargins(0, 0, 0, 0);
+        auto edit = new QLineEdit(settings->get(key).toString(), row);
+        auto browse = new QPushButton(tr("Elegir…"), row);
+        layout->addWidget(edit, 1);
+        layout->addWidget(browse);
+        connect(browse, &QPushButton::clicked, this, [this, edit, file] {
+            const auto path = file ? QFileDialog::getOpenFileName(this, tr("Seleccionar archivo"), edit->text())
+                                   : QFileDialog::getExistingDirectory(this, tr("Seleccionar carpeta"), edit->text());
+            if (!path.isEmpty()) edit->setText(path);
+        });
+        fields->insert(key, edit);
+        form->addRow(label, row);
+    };
+    field("HorizonBinary", tr("Ejecutable horizon-client"), true);
+    field("HorizonRoot", tr("Código / recursos de Horizon"), false);
+    field("HorizonMinecraftDir", tr("Instalación alternativa (opcional)"), false);
+    field("HorizonServerJar", tr("server.jar (solo alternativa)"), true);
+    field("HorizonJavaHome", tr("Carpeta de JDK 25 (preparación)"), false);
+    auto credits = new QLabel(tr("Motor: Horizon y sus colaboradores · MIT\nIntegración con Prism: David") +
+        "<br><a href=\"https://github.com/horizon-rust/horizon\">github.com/horizon-rust/horizon</a>", rust);
+    credits->setOpenExternalLinks(true);
+    form->addRow(credits);
+    saveHorizon = [instance, fields, settings] {
+        settings->set("HorizonInstance", instance->currentData().toString());
+        for (auto it = fields->cbegin(); it != fields->cend(); ++it) settings->set(it.key(), it.value()->text().trimmed());
+    };
+    ui->tabWidget->insertTab(0, rust, tr("Rust · Horizon"));
+    ui->tabWidget->setCurrentIndex(0);
 
     if (BuildConfig.JAVA_DOWNLOADER_ENABLED) {
         ui->managedJavaList->initialize(new JavaInstallList(this, true));
@@ -84,6 +143,7 @@ void JavaPage::retranslate()
 
 bool JavaPage::apply()
 {
+    saveHorizon();
     ui->javaSettings->saveSettings();
     JavaCommon::checkJVMArgs(APPLICATION->settings()->get("JvmArgs").toString(), this);
     return true;

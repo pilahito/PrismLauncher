@@ -254,7 +254,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     auto tabRow = new QHBoxLayout;
     instanceGroups = new VideoBeta::Tabs(page);
     instanceGroups->setExpanding(false); instanceGroups->setDrawBase(false);
-    instanceGroups->addTab(BetaShell::t("Instances", "Instancias"));  // el resto de pestañas son los grupos que creas
+    for (const auto& tab : {std::pair<const char*, const char*>{"Instances", "Instancias"},
+                             {"Mods", "Mods"}, {"Clients", "Clients"}, {"Modded", "Modded"}, {"Textures", "Textures"}})
+        instanceGroups->addTab(BetaShell::t(tab.first, tab.second));
     instanceGroups->setStyleSheet("QTabBar::tab { color: #cbd1da; background: #232a35; border: 1px solid #3c4654; border-top: 3px solid #657284; border-bottom: 0; border-top-left-radius: 7px; border-top-right-radius: 7px; padding: 9px 25px; margin-right: 4px; font-size: 13px; } QTabBar::tab:selected { color: #ffffff; background: #303b48; border-top-color: #75c7e6; }");
     const QList<QColor> tabColors={QColor("#d6e6ed"),QColor("#e8b176"),QColor("#91c79b"),QColor("#a2b2eb"),QColor("#dd949e")};
     for(int i=0;i<tabColors.size();++i) instanceGroups->setTabTextColor(i,tabColors[i]);
@@ -405,15 +407,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     pages->addWidget(BetaShell::colorsPage(pages));
     pages->addWidget(BetaShell::themesPage(pages));
     pages->addWidget(BetaShell::catPacksPage(pages));
-    pages->addWidget(BetaSkins::page(pages));
     auto navGroup = new QButtonGroup(navigation);
     navGroup->setExclusive(true);
     const QList<QPair<QString, int>> navItems = { { BetaShell::t("Instances", "Instancias"), 0 },
                                                   { BetaShell::t("Interface settings", "Configuración de Interfaz"), 1 },
                                                   { BetaShell::t("Themes and colors", "Temas y Colores"), 2 },
                                                   { BetaShell::t("Themes", "Temas"), 3 },
-                                                  { BetaShell::t("Cat packs", "Gatos (CatPacks)"), 4 },
-                                                  { BetaShell::t("Skins", "Skins"), 5 } };
+                                                  { BetaShell::t("Cat packs", "Gatos (CatPacks)"), 4 } };
     const QStringList navIcons = { "folder", "list", "edit", "device", "user", "play" };  // icono de cada sección en modo plegado
     for (const auto& item : navItems) {
         auto button = new QPushButton(navigation);
@@ -693,7 +693,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         }
         if (instanceGroups) {
             const auto groups = APPLICATION->instances()->getGroups();
-            for (const auto& group : groups) {
+            QStringList sortedGroups = groups;
+            sortedGroups.sort(Qt::CaseInsensitive);
+            for (const auto& group : sortedGroups) {
                 bool exists = false;
                 for (int i = 0; i < instanceGroups->count(); ++i)
                     exists |= instanceGroups->tabText(i) == group;
@@ -701,8 +703,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
             connect(APPLICATION->instances(), &InstanceList::groupsChanged, instanceGroups,
                     [instanceGroups](const QSet<QString>& updatedGroups) {
-                const QString selected = instanceGroups->currentIndex() > 0 ? instanceGroups->tabText(instanceGroups->currentIndex()) : QString();
-                while (instanceGroups->count() > 1) instanceGroups->removeTab(1);
+                const QString selected = instanceGroups->currentIndex() >= 5 ? instanceGroups->tabText(instanceGroups->currentIndex()) : QString();
+                while (instanceGroups->count() > 5) instanceGroups->removeTab(5);
                 QStringList sorted = updatedGroups.values();
                 sorted.sort(Qt::CaseInsensitive);
                 for (const auto& group : sorted) {
@@ -710,7 +712,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                     for (int i = 0; i < instanceGroups->count(); ++i) exists |= instanceGroups->tabText(i) == group;
                     if (!exists) instanceGroups->addTab(group);
                 }
-                for (int i = 1; i < instanceGroups->count(); ++i)
+                for (int i = 5; i < instanceGroups->count(); ++i)
                     if (instanceGroups->tabText(i) == selected) instanceGroups->setCurrentIndex(i);
             });
             connect(instanceGroups, &QTabBar::currentChanged, groupModel, [groupModel, instanceGroups](int index) {
