@@ -121,7 +121,7 @@ bool SkinList::update()
     auto folderContents = m_dir.entryInfoList();
     // if there are any untracked files...
     for (QFileInfo entry : folderContents) {
-        if (!entry.isFile() || entry.suffix() != "png")
+        if (!entry.isFile() || entry.suffix().compare("png", Qt::CaseInsensitive) != 0)
             continue;
 
         SkinModel w(entry.absoluteFilePath());
@@ -288,7 +288,7 @@ QString getUniqueFile(const QString& root, const QString& file)
 
     return result;
 }
-QString SkinList::installSkin(const QString& file, const QString& name)
+QString SkinList::installSkin(const QString& file, const QString& name, QString* installedName)
 {
     if (file.isEmpty())
         return tr("Path is empty.");
@@ -299,12 +299,15 @@ QString SkinList::installSkin(const QString& file, const QString& name)
         return tr("Not a file.");
     if (!fileinfo.isReadable())
         return tr("File is not readable.");
-    if (fileinfo.suffix() != "png" && !SkinModel(fileinfo.absoluteFilePath()).isValid())
+    if (fileinfo.suffix().compare("png", Qt::CaseInsensitive) != 0 || !SkinModel(fileinfo.absoluteFilePath()).isValid())
         return tr("Skin images must be 64x64 or 64x32 pixel PNG files.");
 
     QString target = getUniqueFile(m_dir.absolutePath(), name.isEmpty() ? fileinfo.fileName() : name);
 
-    return QFile::copy(file, target) ? "" : tr("Unable to copy file");
+    if (!QFile::copy(file, target)) return tr("Unable to copy file");
+    directoryChanged(m_dir.absolutePath());
+    if (installedName) *installedName = QFileInfo(target).completeBaseName();
+    return {};
 }
 
 int SkinList::getSkinIndex(const QString& key) const

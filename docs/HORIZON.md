@@ -10,6 +10,8 @@ En Ajustes → Rust / Java → Rust · Horizon, selecciona una instancia de la v
 (actualmente 26.3), el ejecutable `horizon-client`, la carpeta de Horizon y un JDK 25.
 `horizon-prepare` debe estar junto al ejecutable. Guarda los ajustes y usa Lanzar en esa instancia.
 Las demás instancias siguen usando Java. «Desactivado — usar Java» restaura el comportamiento original.
+En Windows, la ventana del juego aparece como **Minecraft · Rust**, con un bloque de Minecraft como icono.
+El motor sigue siendo Horizon; esta presentación no implica que sea una edición oficial de Minecraft.
 
 El primer arranque importa los archivos instalados por Prism. Los campos de instalación alternativa y
 server.jar se dejan vacíos; solo se usan para importar desde el launcher oficial en vez de Prism.

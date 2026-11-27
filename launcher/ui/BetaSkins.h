@@ -229,6 +229,7 @@ public:
     }
 
     void setSlim(bool slim) { m_slim = slim; update(); }
+    bool isSlim() const { return m_slim; }
 
     void setTexture(const QImage& img)
     {
@@ -354,7 +355,7 @@ private:
     QPointF m_last;
 };
 
-inline QWidget* page(QWidget* parent, const QImage& initial = QImage(), bool initialSlim = false, std::function<void(const QString&)> saved = {})
+inline QWidget* page(QWidget* parent, const QImage& initial = QImage(), bool initialSlim = false, std::function<void(const QString&, bool)> saved = {})
 {
     auto content = new QWidget(parent);
     auto layout = new QVBoxLayout(content);
@@ -486,12 +487,12 @@ inline QWidget* page(QWidget* parent, const QImage& initial = QImage(), bool ini
     auto save = new QPushButton(BetaShell::t("Save as PNG", "Guardar como PNG"), content);
     save->setStyleSheet(buttonStyle);
     files->addWidget(save);
-    QObject::connect(save, &QPushButton::clicked, content, [content, canvas, saved] {
+    QObject::connect(save, &QPushButton::clicked, content, [content, canvas, model3d, saved] {
         const QString path = QFileDialog::getSaveFileName(content, BetaShell::t("Save as PNG", "Guardar como PNG"), "skin.png", "PNG (*.png)");
         if (!path.isEmpty()) {
             if (!canvas->image().save(path, "PNG"))
                 QMessageBox::warning(content, QStringLiteral("Skin"), QStringLiteral("No se pudo guardar la imagen."));
-            else if (saved) saved(path);
+            else if (saved) saved(path, model3d->isSlim());
         }
     });
 

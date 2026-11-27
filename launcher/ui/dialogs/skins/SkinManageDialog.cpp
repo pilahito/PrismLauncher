@@ -77,13 +77,21 @@ SkinManageDialog::SkinManageDialog(QWidget* parent, MinecraftAccountPtr acct)
         auto skin = getSelectedSkin();
         const QImage texture = skin ? skin->getTexture() : QImage();
         const bool slim = skin && skin->getModel() == SkinModel::SLIM;
-        auto editor = BetaSkins::page(tabs, texture, slim, [this, tabs](const QString& path) {
-            const auto error = m_list.installSkin(path, {});
+        auto editor = BetaSkins::page(tabs, texture, slim, [this, tabs](const QString& path, bool isSlim) {
+            QString importedName;
+            const auto error = m_list.installSkin(path, {}, &importedName);
             if (!error.isEmpty()) QMessageBox::warning(this, tr("Skin"), error);
             else {
+                if (auto imported = m_list.skin(importedName)) {
+                    imported->setModel(isSlim ? SkinModel::SLIM : SkinModel::CLASSIC);
+                    m_list.updateSkin(imported);
+                    m_list.save();
+                }
+                const auto matches = m_list.match(m_list.index(0), Qt::UserRole, importedName, 1, Qt::MatchExactly);
+                if (!matches.isEmpty()) m_ui->listView->setCurrentIndex(matches.first());
                 tabs->setCurrentIndex(0);
                 QMessageBox::information(this, tr("Skin guardada"),
-                    tr("La skin se ha añadido a tu biblioteca. Selecciónala y pulsa Subir para aplicarla a tu cuenta."));
+                    tr("La skin está seleccionada en tu biblioteca. Pulsa Subir skin para aplicarla a tu cuenta."));
             }
         });
         tabs->addTab(editor, tr("Crear / editar"));

@@ -14,6 +14,10 @@
 #include "minecraft/auth/AuthSession.h"
 #include "minecraft/auth/AccountList.h"
 #include "settings/SettingsObject.h"
+#include "icons/IconList.h"
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
 
 // Adaptador de la Launch API 0.1 de Horizon. La sesión viaja solo por stdin.
 class HorizonLaunch : public LaunchStep {
@@ -40,17 +44,43 @@ public:
                                 {"access_token", m_session->access_token}, {"user_type", "msa"}};
             m_process.write(QJsonDocument(session).toJson(QJsonDocument::Compact));
             m_process.closeWriteChannel();
+#ifdef Q_OS_WIN
+            m_windowIcon = APPLICATION->icons()->getIcon("grass").pixmap(48, 48).toImage().toHICON();
+            m_windowTimer.start(1000);
+#endif
         });
         connect(&m_process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
                 [this](int code, QProcess::ExitStatus status) { finished(code, status); });
         m_timeout.setSingleShot(true);
+#ifdef Q_OS_WIN
+        connect(&m_windowTimer, &QTimer::timeout, this, [this] {
+            EnumWindows([](HWND window, LPARAM data) -> BOOL {
+                auto self = reinterpret_cast<HorizonLaunch*>(data);
+                DWORD pid = 0;
+                GetWindowThreadProcessId(window, &pid);
+                if (pid != static_cast<DWORD>(self->m_process.processId()) || !IsWindowVisible(window) || GetWindow(window, GW_OWNER))
+                    return TRUE;
+                SetWindowTextW(window, L"Minecraft · Rust");
+                DWORD_PTR result = 0;
+                SendMessageTimeoutW(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(self->m_windowIcon), SMTO_ABORTIFHUNG, 100, &result);
+                SendMessageTimeoutW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(self->m_windowIcon), SMTO_ABORTIFHUNG, 100, &result);
+                return TRUE;
+            }, reinterpret_cast<LPARAM>(this));
+        });
+#endif
         connect(&m_timeout, &QTimer::timeout, this, [this] {
             m_process.kill();
             fail(tr("Horizon no respondió al consultar su interfaz de arranque."));
         });
     }
 
-    ~HorizonLaunch() override { if (m_process.state() != QProcess::NotRunning) m_process.kill(); }
+    ~HorizonLaunch() override {
+        if (m_process.state() != QProcess::NotRunning) m_process.kill();
+#ifdef Q_OS_WIN
+        m_windowTimer.stop();
+        if (m_windowIcon) DestroyIcon(m_windowIcon);
+#endif
+    }
     bool canAbort() const override { return true; }
     bool abort() override {
         m_timeout.stop();
@@ -112,6 +142,9 @@ private:
     void fail(const QString& message) {
         if (m_done) return;
         m_done = true;
+#ifdef Q_OS_WIN
+        m_windowTimer.stop();
+#endif
         m_parent->setPid(-1);
         m_parent->instance()->setMinecraftRunning(false);
         emitFailed(message);
@@ -121,6 +154,9 @@ private:
         if (m_done) return;
         if (status != QProcess::NormalExit) { fail(tr("Horizon terminó inesperadamente.")); return; }
         if (m_stage == Game) {
+#ifdef Q_OS_WIN
+            m_windowTimer.stop();
+#endif
             m_parent->setPid(-1);
             m_parent->instance()->setMinecraftRunning(false);
             if (code) fail(tr("Horizon terminó con el código %1. Consulta el registro de la instancia.").arg(code));
@@ -171,6 +207,10 @@ private:
     AuthSessionPtr m_session;
     QProcess m_process;
     QTimer m_timeout;
+#ifdef Q_OS_WIN
+    QTimer m_windowTimer;
+    HICON m_windowIcon = nullptr;
+#endif
     QByteArray m_output;
     QString m_root, m_binary, m_prepare, m_home, m_resources;
     Stage m_stage = ClientApi;

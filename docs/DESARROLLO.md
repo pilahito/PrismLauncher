@@ -85,15 +85,17 @@ No subas las carpetas `.local`, `target` ni los recursos privados preparados de 
 5. Probar Java y Horizon por separado con una cuenta propia, sin publicar tokens ni mundos.
 6. Comprobar que los botones de cancelar/cerrar y el estado de instancia se recuperan tras un error.
 
-No todos estos recorridos se han certificado de extremo a extremo. La prueba de arranque real repetida
-el 27 de noviembre de 2026 quedó detenida por una sesión Microsoft que requería reautenticación.
+No todos estos recorridos se han certificado de extremo a extremo. El 27 de noviembre de 2026 se confirmó
+el cliente Horizon ejecutándose desde la beta después de resolver el paso de inicio de sesión Microsoft.
 El preparador modificado pasó **66 pruebas**, y la preparación real de recursos 26.3 y `--check`
 terminaron correctamente. La compilación del cliente Rust completo desde código no se terminó;
 para el cliente se usa el paquete oficial firmado de Horizon.
 
 La compilación final de Prism está instalada y coincide por SHA-256 con el ejecutable generado.
 Se verificó visualmente el cambio completo de paleta y la retirada de Skins de la navegación lateral.
-El editor integrado compila; falta certificar el recorrido completo de edición y subida con una sesión válida.
+El editor integrado compila. Las pruebas de importación cubren el registro inmediato, las copias con nombres
+distintos, el modelo slim y el rechazo de PNG con dimensiones incorrectas. La subida que cambia una skin
+en la cuenta se deja a la decisión del usuario y no se ejecuta como prueba automática.
 
 ## Publicación en GitHub
 

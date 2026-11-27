@@ -60,8 +60,9 @@ Abre **Cuentas → Gestionar skins**. En **Seleccionar y subir** puedes importar
 clásico o slim. **Crear / editar skin** abre el editor dentro del mismo gestor.
 
 El editor tiene lápiz, borrador, relleno, cuentagotas, color, deshacer, vista 3D y variantes de temporada.
-Guarda el resultado como PNG; se añade a la biblioteca. Selecciónalo y pulsa **Subir skin** para enviarlo a
-tu cuenta. Guardar una PNG por sí solo no cambia tu skin en Minecraft.
+Guarda el resultado como PNG; se añade a la biblioteca y queda seleccionado, conservando el modelo clásico
+o slim que elegiste. Pulsa **Subir skin** para enviarlo a tu cuenta. Guardar una PNG por sí solo no cambia
+tu skin en Minecraft.
 El editor externo XArt es opcional y solo se abre si está instalado.
 
 ### Temas
